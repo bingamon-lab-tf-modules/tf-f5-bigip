@@ -74,11 +74,11 @@ jobs:
 
       - id: free_disk_space
         name: Free Disk Space
-        uses: tars-cloud/actions/composite/free-disk-space@e237e0ca8fbf31df927e9418d6b94dd81a462a35 # v4.0.0
+        uses: tars-cloud/actions/composite/free-disk-space@27cdc4752833575b5e7fb5248969a3f05dc219ed # v4.2.0
 
       - id: set_up_project
         name: Set Up the Project
-        uses: tars-cloud/actions/composite/setup-project@e237e0ca8fbf31df927e9418d6b94dd81a462a35 # v4.0.0
+        uses: tars-cloud/actions/composite/setup-project@27cdc4752833575b5e7fb5248969a3f05dc219ed # v4.2.0
         with:
           ref: ${{ github.event_name == 'release' && github.event.release.tag_name || '' }}
           submodules: recursive
@@ -88,7 +88,7 @@ jobs:
 
       - id: opentofu_checks
         name: OpenTofu Module Checks
-        uses: tars-cloud/actions/composite/run-devenv@e237e0ca8fbf31df927e9418d6b94dd81a462a35 # v4.0.0
+        uses: tars-cloud/actions/composite/run-devenv@27cdc4752833575b5e7fb5248969a3f05dc219ed # v4.2.0
         with:
           system: x86_64-linux
           github-token: ${{ steps.set_up_project.outputs.dependency-token }}
@@ -179,7 +179,7 @@ jobs:
       - id: report_opentofu_status
         name: Report OpenTofu Module Status
         if: always() && !cancelled()
-        uses: tars-cloud/actions/composite/report-status@e237e0ca8fbf31df927e9418d6b94dd81a462a35 # v4.0.0
+        uses: tars-cloud/actions/composite/report-status@27cdc4752833575b5e7fb5248969a3f05dc219ed # v4.2.0
         with:
           title: OpenTofu Module (Test)
           results: |
@@ -218,11 +218,11 @@ jobs:
 
       - id: free_disk_space
         name: Free Disk Space
-        uses: tars-cloud/actions/composite/free-disk-space@e237e0ca8fbf31df927e9418d6b94dd81a462a35 # v4.0.0
+        uses: tars-cloud/actions/composite/free-disk-space@27cdc4752833575b5e7fb5248969a3f05dc219ed # v4.2.0
 
       - id: set_up_project
         name: Set Up the Project
-        uses: tars-cloud/actions/composite/setup-project@e237e0ca8fbf31df927e9418d6b94dd81a462a35 # v4.0.0
+        uses: tars-cloud/actions/composite/setup-project@27cdc4752833575b5e7fb5248969a3f05dc219ed # v4.2.0
         with:
           ref: ${{ github.event.release.tag_name }}
           submodules: recursive
@@ -242,7 +242,7 @@ jobs:
 
       - id: create_package
         name: Create Module Package
-        uses: tars-cloud/actions/composite/run-devenv@e237e0ca8fbf31df927e9418d6b94dd81a462a35 # v4.0.0
+        uses: tars-cloud/actions/composite/run-devenv@27cdc4752833575b5e7fb5248969a3f05dc219ed # v4.2.0
         with:
           system: x86_64-linux
           github-token: ${{ steps.set_up_project.outputs.dependency-token }}
@@ -259,7 +259,7 @@ jobs:
       - id: publish_artifactory
         name: Publish to Artifactory
         if: vars.ARTIFACTORY_URL != '' && steps.create_package.outcome == 'success'
-        uses: tars-cloud/actions/composite/run-devenv@e237e0ca8fbf31df927e9418d6b94dd81a462a35 # v4.0.0
+        uses: tars-cloud/actions/composite/run-devenv@27cdc4752833575b5e7fb5248969a3f05dc219ed # v4.2.0
         env:
           ARTIFACTORY_URL: ${{ vars.ARTIFACTORY_URL }}
           ARTIFACTORY_TOKEN: ${{ secrets.ARTIFACTORY_TOKEN }}
@@ -280,7 +280,7 @@ jobs:
       - id: report_publish_status
         name: Report Publish Status
         if: always() && !cancelled()
-        uses: tars-cloud/actions/composite/report-status@e237e0ca8fbf31df927e9418d6b94dd81a462a35 # v4.0.0
+        uses: tars-cloud/actions/composite/report-status@27cdc4752833575b5e7fb5248969a3f05dc219ed # v4.2.0
         with:
           title: OpenTofu Module (Publish)
           results: |
