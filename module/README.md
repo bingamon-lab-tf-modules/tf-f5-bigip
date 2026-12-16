@@ -31,6 +31,7 @@ No modules.
 | ---- | ---- |
 | [bigip_do.base](https://registry.terraform.io/providers/F5Networks/bigip/latest/docs/resources/do) | resource |
 | [bigip_partition.this](https://registry.terraform.io/providers/F5Networks/bigip/latest/docs/resources/partition) | resource |
+| [terraform_data.base_declaration_hash](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [terraform_data.peer_gate](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [terraform_data.validation](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 
