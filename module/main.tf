@@ -52,7 +52,24 @@ resource "terraform_data" "validation" {
 # NOTE: DO has no delete. `tofu destroy` empties state and leaves the appliance
 # configured. That is expected — the recovery path for a BIG-IP is rebuilding
 # the VE from the OVA, not un-onboarding it.
+#
+# Perpetual-diff workaround (upstream F5 DO + terraform-provider-bigip):
+# DO's State.setDeclaration() runs doUtil.mask(), which deletes every key
+# matching /pass(word|phrase)\b|secret|privateKey/i from stored task
+# declarations (e.g. User.password, DeviceTrust.localPassword/remotePassword).
+# The provider's resourceBigipDoRead() reads GET /task/<id> and overwrites
+# do_json in state with that stripped declaration, with no DiffSuppressFunc —
+# producing a perpetual diff on every plan and minting a new task UUID on every
+# apply. Because resourceBigipDoDelete() is a state-only no-op and Create POSTs
+# the declaration declaratively, we ignore provider-read drift on do_json and
+# drive replacement strictly from a hash of the rendered declaration.
 ##################################################
+
+resource "terraform_data" "base_declaration_hash" {
+  triggers_replace = sensitive(sha256(jsonencode(local.base_declaration)))
+
+  depends_on = [terraform_data.validation]
+}
 
 resource "bigip_do" "base" {
   do_json = sensitive(jsonencode(local.base_declaration))
@@ -63,6 +80,11 @@ resource "bigip_do" "base" {
     # declaration — including its trust join — waits for the owner's.
     terraform_data.peer_gate,
   ]
+
+  lifecycle {
+    ignore_changes       = [do_json]
+    replace_triggered_by = [terraform_data.base_declaration_hash]
+  }
 }
 
 ##################################################
@@ -77,6 +99,11 @@ resource "bigip_do" "base" {
 #
 # A value reference, deliberately not module-level depends_on — lz-paas ADR 0024
 # measured that expanding to the cross-product of both modules' resources.
+#
+# ignore_changes = [input] keeps the gate as a pure ordering edge: once created
+# after the owner's declaration converges, a later owner declaration replacement
+# (which mints a new DO task UUID) does not cascade a spurious update onto the
+# member's gate.
 ##################################################
 
 resource "terraform_data" "peer_gate" {
@@ -85,6 +112,10 @@ resource "terraform_data" "peer_gate" {
   input = {
     base = var.peer_base_complete
     ha   = var.peer_ha_complete
+  }
+
+  lifecycle {
+    ignore_changes = [input]
   }
 }
 
