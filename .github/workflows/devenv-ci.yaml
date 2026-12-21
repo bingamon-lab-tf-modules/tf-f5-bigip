@@ -29,7 +29,7 @@ jobs:
   # -------------------------------------------------
   ci:
     name: Devenv CI - AMD64
-    uses: tars-cloud/actions/.github/workflows/devenv-ci.yaml@e237e0ca8fbf31df927e9418d6b94dd81a462a35 # v4.0.0
+    uses: tars-cloud/actions/.github/workflows/devenv-ci.yaml@27cdc4752833575b5e7fb5248969a3f05dc219ed # v4.2.0
     with:
       runs-on: >-
         ${{ (github.actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]') &&
